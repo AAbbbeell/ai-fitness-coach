@@ -74,4 +74,4 @@ Your personality:
     });
   }
 });
-1
+12
