@@ -36,19 +36,11 @@ const Chatbot = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ messages: newMessages.map((m) => ({ role: m.role, content: m.content })) }),
+      const { data, error } = await supabase.functions.invoke("chat", {
+        body: { messages: newMessages.map((m) => ({ role: m.role, content: m.content })) },
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.error || "AI service error");
-      }
-
+      if (error) throw error;
       const reply = data?.choices?.[0]?.message?.content || "Sorry, I couldn't generate a response.";
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch (err: any) {
