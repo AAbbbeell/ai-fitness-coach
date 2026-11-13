@@ -32,4 +32,3 @@ const App = () => (
 );
 
 export default App;
-12345678
