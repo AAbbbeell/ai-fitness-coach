@@ -45,9 +45,18 @@ const Chatbot = () => {
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch (err: any) {
       console.error("Chat error:", err);
+      let errorMessage = err instanceof Error ? err.message : "Unable to contact the chat service.";
+      if (err && typeof err === "object" && "context" in err && err.context instanceof Response) {
+        try {
+          const responseBody = await err.context.clone().json();
+          if (typeof responseBody?.error === "string") errorMessage = responseBody.error;
+        } catch {
+          // Keep the original error when the response is not JSON.
+        }
+      }
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Something went wrong. Please try again." },
+        { role: "assistant", content: `Chat service error: ${errorMessage}` },
       ]);
     } finally {
       setLoading(false);
